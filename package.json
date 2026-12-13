@@ -1,0 +1,27 @@
+{
+  "name": "sieffs-cli",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "check": "tsc --noEmit",
+    "test": "npm run build && npm run check && node --test tests/*.test.cjs",
+    "release": "npm run build && bash scripts/release.sh",
+    "test:images": "esbuild tests/images.ts --bundle --platform=node --external:*.node --outfile=build/images.cjs && node build/images.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "minimatch": "11.0.13",
+    "node-addon-api": "8.9.2",
+    "shell-quote": "1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/shell-quote": "1.7.5",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  }
+}

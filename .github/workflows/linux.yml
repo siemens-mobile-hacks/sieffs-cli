@@ -1,0 +1,27 @@
+name: Linux binaries
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.1
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: npm ci && npm test
+      - run: npm run release
+      - run: SIEFFS_BIN=dist/sieffs node --test tests/*.test.cjs
+      - run: test -z "$(readelf -d dist/sieffs | grep NEEDED || true)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sieffs-linux-${{ matrix.arch }}
+          path: dist/sieffs
